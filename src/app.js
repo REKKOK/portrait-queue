@@ -29,7 +29,8 @@ const mmss = ms => { const s = Math.round(Math.abs(ms) / 1000); return Math.floo
 const left = a => a.dur * MIN + (a.extra || 0) - (((a.pausedAt || Date.now()) - a.startedAt) - (a.pausedMs || 0));
 const palette = ['#f2441c', '#2b6cb0', '#7b3fa0', '#0f7b6c', '#b5651d', '#c2185b'];
 const avatar = it => { const p = okPhoto(it.photo); if (p) return `<img class="av" src="${p}" alt="">`; const n = (it.name || '?').trim(); const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0); return `<span class="av" style="background:${palette[h % palette.length]}">${esc(n.charAt(0).toUpperCase() || '?')}</span>`; };
-const payBtn = it => `<button class="pay${it.paid ? ' on' : ''}" data-act="pay" data-id="${esc(it.id)}" aria-pressed="${!!it.paid}">${it.paid ? 'Paid ✓' : 'Not paid'}</button>`;
+const priceOf = it => typeof it.price === 'number' ? it.price : (price > 0 ? price : null);
+const payBtn = it => `<button class="pay${it.paid ? ' on' : ''}" data-act="pay" data-id="${esc(it.id)}" aria-pressed="${!!it.paid}">${it.paid ? 'Paid' + (priceOf(it) != null ? ' ' + esc(money(priceOf(it))) : '') + ' ✓' : 'Not paid' + (priceOf(it) != null ? ' · ' + esc(money(priceOf(it))) : '')}</button>`;
 const pickBtn = it => `<button class="pick${it.picked ? ' on' : ''}" data-act="pick" data-id="${esc(it.id)}" aria-pressed="${!!it.picked}">${it.picked ? 'Picked up ✓' : 'Not picked up'}</button>`;
 let myName = '';
 try { myName = localStorage.getItem('pq.myName') || ''; } catch (e) {}
@@ -81,11 +82,11 @@ function render() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const t0 = today.getTime();
   const served = list('done').filter(d => d.doneAt >= t0).length;
-  const paidN = Object.values(items).filter(d => d.paid && (d.paidAt || 0) >= t0).length;
+  const paidL = Object.values(items).filter(d => d.paid && (d.paidAt || 0) >= t0), paidN = paidL.length, takeN = paidL.reduce((s, d) => s + (priceOf(d) || 0), 0);
   const unpaidDone = list('done').filter(d => d.doneAt >= t0 && !d.paid).length;
   const bits = [];
   if (served) bits.push(`<b>${served}</b> finished today`);
-  if (paidN) bits.push(`<b>${paidN}</b> paid` + (price > 0 ? ` · <b>${esc(money(paidN * price))}</b> taken` : ''));
+  if (paidN) bits.push(`<b>${paidN}</b> paid` + (takeN > 0 ? ` · <b>${esc(money(takeN))}</b> taken` : ''));
   const notPicked = list('done').filter(d => d.doneAt >= t0 && !d.picked).length;
   if (notPicked) bits.push(`<b>${notPicked}</b> waiting to be picked up`);
   if (unpaidDone) bits.push(`<span class="warn">${unpaidDone} finished but not marked paid</span>`);
@@ -199,6 +200,7 @@ function openCust(id) {
   $('#cLenWrap').style.display = isDone || (it && it.status === 'active') ? 'none' : '';
   if (isDone || (it && it.status === 'active')) $('#cEdit').style.display = 'none';
   $('#cNote').value = it ? it.note || '' : '';
+  { const p0 = it ? priceOf(it) : (price > 0 ? price : null); $('#cPrice').value = p0 != null ? p0 : ''; }
   setLen(it ? lenOf(it) : minutes);
   setShot(it ? okPhoto(it.photo) : null);
   orig = null; $('#saveShot').hidden = true;
@@ -236,14 +238,15 @@ $('#cForm').addEventListener('submit', e => {
   const paid = $('#cPaid').checked;
   const base = editId && items[editId] ? items[editId] : null;
   const paidAt = paid ? (base && base.paid ? base.paidAt : Date.now()) : null;
+  const pv = parseFloat($('#cPrice').value), cprice = pv >= 0 ? pv : null;
   const mins = len === minutes && !(base && base.mins) ? null : len;
   const note = $('#cNote').value.trim().slice(0, 600);
   if (base) {
     const picked = base.status === 'done' ? $('#cPick').checked : !!base.picked;
-    put(editId, { ...base, name, photo: photo || null, paid, paidAt, mins, note, picked, pickedAt: picked ? (base.picked ? base.pickedAt : Date.now()) : null });
+    put(editId, { ...base, name, photo: photo || null, paid, paidAt, mins, note, price: cprice, picked, pickedAt: picked ? (base.picked ? base.pickedAt : Date.now()) : null });
   } else {
     const w = list('waiting');
-    put(newId(), { name, photo: photo || null, note, paid, paidAt, mins, picked: false, status: 'waiting', addedAt: Date.now(), addedBy: myName || null, order: w.length ? w[w.length - 1].order + 1 : Date.now() });
+    put(newId(), { name, photo: photo || null, note, paid, paidAt, mins, price: cprice, picked: false, status: 'waiting', addedAt: Date.now(), addedBy: myName || null, order: w.length ? w[w.length - 1].order + 1 : Date.now() });
   }
   closeAll();
 });
@@ -405,9 +408,9 @@ function renderDone() {
   const days = new Map();
   for (const d of done) { const k = new Date(d.doneAt || 0).toDateString(); if (!days.has(k)) days.set(k, []); days.get(k).push(d); }
   $('#dBody').innerHTML = [...days].map(([k, ds]) => {
-    const paid = ds.filter(d => d.paid).length, waitPick = ds.filter(d => !d.picked).length;
+    const paidL = ds.filter(d => d.paid), paid = paidL.length, take = paidL.reduce((s, d) => s + (priceOf(d) || 0), 0), waitPick = ds.filter(d => !d.picked).length;
     const label = new Date(k).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
-    return `<p class="day">${esc(label)} <small>· ${ds.length} done · ${paid} paid${price > 0 ? ' · ' + esc(money(paid * price)) : ''}${waitPick ? ' · ' + waitPick + ' not picked up' : ''}</small></p>
+    return `<p class="day">${esc(label)} <small>· ${ds.length} done · ${paid} paid${take > 0 ? ' · ' + esc(money(take)) : ''}${waitPick ? ' · ' + waitPick + ' not picked up' : ''}</small></p>
     <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(new Date(d.doneAt || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}${d.dur ? ' · ' + Number(d.dur) + ' min' : ''}</span>${noteHtml(d)}${byHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
   }).join('');
 }

@@ -279,6 +279,7 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
 }
 @media(max-width:899px) and (orientation:landscape) and (min-width:620px){.tab{padding:0 12px;font-size:14px}.tab span{display:none}.tab[aria-current=page] span{display:inline}}
 @media(max-height:520px) and (orientation:landscape){.tab{min-height:42px}.clock{font-size:min(30vh,15vw)}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -312,6 +313,8 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
     <p class="hint" id="camHint">Photo is optional.</p>
     <input type="text" id="cName" placeholder="Customer name" maxlength="40" enterkeyhint="done">
     <textarea id="cNote" placeholder="Notes (style, size, pick-up time, phone number…)" maxlength="600"></textarea>
+    <label class="lbl" for="cPrice" style="margin-bottom:-6px">Price</label>
+    <input type="number" id="cPrice" inputmode="decimal" min="0" step="any" placeholder="e.g. 40">
     <div id="cLenWrap"><p class="lbl" style="margin-bottom:8px">Portrait length</p>
     <div class="step"><button type="button" data-act="lenMinus" aria-label="Shorter">−</button><b><span id="cLen">15</span> <small style="font-size:18px">min</small></b><button type="button" data-act="lenPlus" aria-label="Longer">+</button></div></div>
     <label class="chk"><input type="checkbox" id="cPaid"> Paid</label>
@@ -348,9 +351,9 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
     <p class="lbl">Your name on this phone</p>
     <input type="text" id="myName" maxlength="24" placeholder="e.g. Reks">
     <p class="hint">Shown as "added by" on customers you add, so you can see who did what.</p>
-    <p class="lbl">Price per portrait (optional)</p>
+    <p class="lbl">Default price per portrait</p>
     <input type="number" id="price" inputmode="decimal" min="0" step="1" placeholder="e.g. 40">
-    <p class="hint">Used to add up today's takings from paid customers.</p>
+    <p class="hint">Filled in for each new customer. You can change any one customer's price when you add or edit them. Paid prices add up to the takings.</p>
     <button data-act="clearDone" id="clearDone" class="warn">Delete the done list</button>
     <button data-act="clearAll" class="warn" id="clearAll">Clear everything</button>
     <p id="who"></p>
