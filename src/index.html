@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 button,label.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:0 18px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
 button:focus-visible,label.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
-header{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+header{max-width:1240px;margin:0 auto;display:grid;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
 #login{position:fixed;inset:0;z-index:20;background:var(--band);color:#fff;display:none;place-items:center;padding:24px}
 #login.on{display:grid}
 #login form{width:min(420px,100%);display:grid;gap:14px}
@@ -34,11 +34,19 @@ header{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;p
 #lErr{color:#ff9a80;min-height:1.5em}
 #who{color:var(--mute);font-size:15px;text-align:center;margin:0}
 h1{font-size:clamp(26px,5vw,36px);font-weight:800;font-stretch:112%;line-height:1.05;margin:0}
-.logo{display:block;height:clamp(44px,9vw,60px);width:auto}
+.brand{margin:0;display:flex;align-items:center;gap:clamp(10px,3vw,20px)}
+.mark{height:clamp(84px,22vw,120px);width:auto;display:block}
+.logo{display:block;height:clamp(64px,17vw,96px);width:auto}
+.hbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hbtns button{min-width:120px}
+@media(prefers-color-scheme:dark){.mark{filter:invert(1)}}
+:root[data-theme=light] .mark{filter:none}:root[data-theme=dark] .mark{filter:invert(1)}
+.by{display:block;font-size:13px;color:var(--mute)}
+#now .by,.pv .by{color:rgba(255,255,255,.65)}
 @media(prefers-color-scheme:dark){.logo{filter:invert(1)}}
 :root[data-theme=light] .logo{filter:none}:root[data-theme=dark] .logo{filter:invert(1)}
 #login .logo{filter:invert(1);height:72px}
-#st{flex:1;color:var(--mute);font-size:13px}
+#st{flex:1;text-align:end;color:var(--mute);font-size:13px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px;display:grid;gap:20px}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#now{position:sticky;top:12px}}
 #now{background:var(--band);color:#fff;border-radius:24px;padding:22px;display:grid;gap:16px;transition:background .3s}
@@ -153,10 +161,8 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </head>
 <body>
 <header>
-  <h1><img class="logo" src="doodler.svg" alt="The Doodler's Timer"></h1>
-  <span id="st">Loading…</span>
-  <button id="hdrDone" data-act="doneList">Done list</button>
-  <button id="gear" aria-label="Settings">Settings</button>
+  <h1 class="brand"><img class="mark" src="r-mark.png" alt=""><img class="logo" src="doodler.svg" alt="The Doodler's Timer"></h1>
+  <div class="hbtns"><button id="hdrDone" data-act="doneList">Done list</button><button id="gear" aria-label="Settings">Settings</button><span id="st"></span></div>
 </header>
 <main class="wrap">
   <section id="now" aria-live="polite"></section>
@@ -217,6 +223,9 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <p class="lbl">Minutes per portrait</p>
     <div class="step"><button data-act="minus" aria-label="Fewer minutes">−</button><b id="mins">15</b><button data-act="plus" aria-label="More minutes">+</button></div>
     <p class="hint">Default for new customers and wait estimates. You can change any one customer's length when you add or edit them.</p>
+    <p class="lbl">Your name on this phone</p>
+    <input type="text" id="myName" maxlength="24" placeholder="e.g. Reks">
+    <p class="hint">Shown as "added by" on customers you add, so you can see who did what.</p>
     <p class="lbl">Price per portrait (optional)</p>
     <input type="number" id="price" inputmode="decimal" min="0" step="1" placeholder="e.g. 40">
     <p class="hint">Used to add up today's takings from paid customers.</p>

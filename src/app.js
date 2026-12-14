@@ -31,6 +31,10 @@ const palette = ['#f2441c', '#2b6cb0', '#7b3fa0', '#0f7b6c', '#b5651d', '#c2185b
 const avatar = it => { const p = okPhoto(it.photo); if (p) return `<img class="av" src="${p}" alt="">`; const n = (it.name || '?').trim(); const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0); return `<span class="av" style="background:${palette[h % palette.length]}">${esc(n.charAt(0).toUpperCase() || '?')}</span>`; };
 const payBtn = it => `<button class="pay${it.paid ? ' on' : ''}" data-act="pay" data-id="${esc(it.id)}" aria-pressed="${!!it.paid}">${it.paid ? 'Paid ✓' : 'Not paid'}</button>`;
 const pickBtn = it => `<button class="pick${it.picked ? ' on' : ''}" data-act="pick" data-id="${esc(it.id)}" aria-pressed="${!!it.picked}">${it.picked ? 'Picked up ✓' : 'Not picked up'}</button>`;
+let myName = '';
+try { myName = localStorage.getItem('pq.myName') || ''; } catch (e) {}
+const tm = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const byHtml = it => { const b = []; if (it.addedBy) b.push('Added by ' + esc(it.addedBy) + (it.addedAt ? ' at ' + esc(tm(it.addedAt)) : '')); if (it.doneBy) b.push('finished by ' + esc(it.doneBy)); return b.length ? `<span class="by">${b.join(' · ')}</span>` : ''; };
 const noteHtml = it => it.note ? `<span class="note">${esc(it.note)}</span>` : '';
 const money = n => '$' + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0 });
 
@@ -58,21 +62,21 @@ function render() {
   now.classList.remove('over');
   if (a) {
     const p = !!a.pausedAt;
-    now.innerHTML = `<div class="who"><button class="avb" data-act="view" data-id="${esc(a.id)}" aria-label="View photo full screen">${avatar(a)}<em>View</em></button><div><p class="lab">Now drawing</p><p class="nm">${esc(a.name)}</p>${noteHtml(a)}</div>${payBtn(a)}</div>
+    now.innerHTML = `<div class="who"><button class="avb" data-act="view" data-id="${esc(a.id)}" aria-label="View photo full screen">${avatar(a)}<em>View</em></button><div><p class="lab">Now drawing</p><p class="nm">${esc(a.name)}</p>${noteHtml(a)}${byHtml(a)}</div>${payBtn(a)}</div>
       <button class="clock${p ? ' paused' : ''}" id="clock" data-act="time" aria-label="Change time left">0:00</button>
       <div class="bar"><i id="fill"></i></div>
       <p class="sub" id="sub"></p>
       <div class="acts"><button data-act="${p ? 'resume' : 'pause'}">${p ? 'Resume' : 'Pause'}</button><button data-act="add5">+5 min</button><button class="pri" data-act="finish">Finished ✓</button></div>`;
   } else if (w.length) {
     const n = w[0];
-    now.innerHTML = `<div class="who"><button class="avb" data-act="view" data-id="${esc(n.id)}" aria-label="View photo full screen">${avatar(n)}<em>View</em></button><div><p class="lab">Up next</p><p class="nm">${esc(n.name)}</p>${noteHtml(n)}</div>${payBtn(n)}</div>
+    now.innerHTML = `<div class="who"><button class="avb" data-act="view" data-id="${esc(n.id)}" aria-label="View photo full screen">${avatar(n)}<em>View</em></button><div><p class="lab">Up next</p><p class="nm">${esc(n.name)}</p>${noteHtml(n)}${byHtml(n)}</div>${payBtn(n)}</div>
       <button class="clock" data-act="time" data-id="${esc(n.id)}" aria-label="Change portrait length">${lenOf(n)}:00</button>
       <p class="sub">Tap the time to change it</p>
       <button class="pri big" data-act="start" data-id="${esc(n.id)}">Start portrait</button>`;
   } else {
     now.innerHTML = `<div class="empty"><p class="lab">Nobody in the queue</p><p>Ready for the next customer</p><button class="pri big" data-act="add">+ Add customer</button></div>`;
   }
-  $('#list').innerHTML = w.length ? w.map((it, i) => `<li><button data-act="edit" data-id="${esc(it.id)}"><span class="pos">${i + 1}</span>${avatar(it)}<span class="rt"><span class="rn">${esc(it.name)}</span><span class="re" data-est="${i}"></span>${noteHtml(it)}</span></button>${payBtn(it)}</li>`).join('')
+  $('#list').innerHTML = w.length ? w.map((it, i) => `<li><button data-act="edit" data-id="${esc(it.id)}"><span class="pos">${i + 1}</span>${avatar(it)}<span class="rt"><span class="rn">${esc(it.name)}</span><span class="re" data-est="${i}"></span>${noteHtml(it)}${byHtml(it)}</span></button>${payBtn(it)}</li>`).join('')
     : '<li class="none" style="background:none">No one waiting.</li>';
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const t0 = today.getTime();
@@ -108,7 +112,7 @@ function renderPv() {
   if (key !== pvKey) { pvKey = key; zs = 1; zx = zy = 0; $('#pvPh').innerHTML = p ? `<img src="${p}" alt="Photo of ${esc(it.name)}" draggable="false"><span class="zh">Pinch or double-tap to zoom</span>` : avatar(x); }
   $('#pvSave').style.visibility = p ? '' : 'hidden';
   const isA = it.status === 'active';
-  $('#pvB').innerHTML = `<div class="pvt"><div><p class="lab">${isA ? 'Now drawing' : it.status === 'done' ? 'Finished' : 'Waiting'}</p><p class="nm">${esc(it.name)}</p>${noteHtml(it)}</div>${isA ? `<button class="clock${it.pausedAt ? ' paused' : ''}" id="pvClock" data-act="time" aria-label="Change time left">0:00</button>` : ''}</div>
+  $('#pvB').innerHTML = `<div class="pvt"><div><p class="lab">${isA ? 'Now drawing' : it.status === 'done' ? 'Finished' : 'Waiting'}</p><p class="nm">${esc(it.name)}</p>${noteHtml(it)}${byHtml(it)}</div>${isA ? `<button class="clock${it.pausedAt ? ' paused' : ''}" id="pvClock" data-act="time" aria-label="Change time left">0:00</button>` : ''}</div>
     ${isA ? `<div class="bar"><i id="pvFill"></i></div><p class="sub" id="pvSub"></p>
     <div class="acts"><button data-act="${it.pausedAt ? 'resume' : 'pause'}">${it.pausedAt ? 'Resume' : 'Pause'}</button><button data-act="add5">+5 min</button>${payBtn(x)}</div>` : `<p class="sub" id="pvSub">${it.status === 'done' && it.doneAt ? 'Finished ' + esc(new Date(it.doneAt).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) : ''}</p><div class="r3">${payBtn(x)}${it.status === 'done' ? pickBtn(x) : ''}<button data-act="edit" data-id="${esc(pvId)}" style="background:rgba(255,255,255,.14);color:#fff">Edit / notes</button></div>`}`;
 }
@@ -238,7 +242,7 @@ $('#cForm').addEventListener('submit', e => {
     put(editId, { ...base, name, photo: photo || null, paid, paidAt, mins, note, picked, pickedAt: picked ? (base.picked ? base.pickedAt : Date.now()) : null });
   } else {
     const w = list('waiting');
-    put(newId(), { name, photo: photo || null, note, paid, paidAt, mins, picked: false, status: 'waiting', addedAt: Date.now(), order: w.length ? w[w.length - 1].order + 1 : Date.now() });
+    put(newId(), { name, photo: photo || null, note, paid, paidAt, mins, picked: false, status: 'waiting', addedAt: Date.now(), addedBy: myName || null, order: w.length ? w[w.length - 1].order + 1 : Date.now() });
   }
   closeAll();
 });
@@ -305,7 +309,7 @@ const acts = {
   finish: () => {
     const a = active(); if (!a) return;
     const prev = body(a);
-    put(a.id, { ...prev, status: 'done', doneAt: Date.now() });
+    put(a.id, { ...prev, status: 'done', doneAt: Date.now(), doneBy: myName || null });
     if (pvId === a.id) closePv();
     toast(a.paid ? `${a.name} finished` : `${a.name} finished · not marked paid`, () => { if (!active()) put(a.id, prev); });
   },
@@ -348,6 +352,8 @@ document.addEventListener('click', e => {
   else if (e.target.classList.contains('ov')) closeAll();
   if (!el || !['remove', 'clearDone', 'clearAll'].includes(el.dataset.act)) resetConfirm();
 });
+$('#myName').value = myName;
+$('#myName').addEventListener('input', e => { myName = e.target.value.trim().slice(0, 24); try { localStorage.setItem('pq.myName', myName); } catch (err) {} });
 $('#price').addEventListener('input', e => { const v = parseFloat(e.target.value); price = v >= 0 ? v : null; saveSettings(); });
 $('#gear').addEventListener('click', () => $('#ovSet').classList.add('on'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); closePv(); } });
@@ -393,7 +399,7 @@ function renderDone() {
     const paid = ds.filter(d => d.paid).length, waitPick = ds.filter(d => !d.picked).length;
     const label = new Date(k).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
     return `<p class="day">${esc(label)} <small>· ${ds.length} done · ${paid} paid${price > 0 ? ' · ' + esc(money(paid * price)) : ''}${waitPick ? ' · ' + waitPick + ' not picked up' : ''}</small></p>
-    <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(new Date(d.doneAt || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}${d.dur ? ' · ' + Number(d.dur) + ' min' : ''}</span>${noteHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
+    <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(new Date(d.doneAt || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}${d.dur ? ' · ' + Number(d.dur) + ' min' : ''}</span>${noteHtml(d)}${byHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
   }).join('');
 }
 
@@ -472,6 +478,7 @@ if (!cloud) {
     unsubs.forEach(f => f()); unsubs = []; liveM = {}; todayM = {}; histM = {}; histOn = false; items = {}; render();
     $('#signOutBtn').hidden = !u;
     $('#who').textContent = u ? 'Signed in as ' + u.email : '';
+    if (u && !myName) { const p = (u.email || '').split('@')[0].split(/[._\d]/)[0]; myName = p ? p.charAt(0).toUpperCase() + p.slice(1) : ''; $('#myName').value = myName; try { localStorage.setItem('pq.myName', myName); } catch (err) {} }
     if (!u) { $('#login').classList.add('on'); status('Signed out'); return; }
     $('#login').classList.remove('on');
     startSync();
