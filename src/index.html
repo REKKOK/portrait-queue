@@ -157,12 +157,94 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .toast.on{display:flex}
 .toast button{background:var(--acc);color:#fff;min-height:44px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- r6: polished responsive layout ---- */
+:root{--page:light-dark(#f5f3ef,#0b0b0b);--card:light-dark(#fff,#171717);--soft:light-dark(#efece7,#242424);--line:light-dark(#e7e3dd,#2d2d2d);--sh:0 1px 2px rgba(20,16,10,.05),0 6px 20px rgba(20,16,10,.05);--ring:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.06))}
+body{background:var(--page)}
+#hdrDone{background:var(--card)}
+.sheet{background:var(--card)}
+input[type=text],input[type=number],input[type=email],input[type=password],textarea{background:var(--page);border-width:1.5px}
+button,label.btn{border-radius:16px}
+header{max-width:1280px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+.brand{gap:clamp(6px,2vw,14px)}
+.mark{height:clamp(56px,15vw,84px)}
+.logo{height:clamp(42px,11.5vw,64px)}
+.hbtns{flex-wrap:nowrap;gap:8px}
+.hbtns .hb{min-width:0;min-height:58px;width:66px;flex-direction:column;gap:2px;padding:6px 4px;font-size:12px;font-weight:700;background:var(--card);box-shadow:var(--sh),inset 0 0 0 1px var(--ring);border-radius:18px;position:relative}
+.hb svg{width:24px;height:24px;flex:none}
+.hb .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-style:normal;display:grid;place-items:center;line-height:1}
+.hb .cnt:empty{display:none}
+@media(min-width:620px){.hbtns .hb{width:auto;flex-direction:row;font-size:15px;padding:0 18px;gap:8px;min-height:52px}}
+#st{flex-basis:100%;text-align:center;order:3}
+#st:empty{display:none}
+.wrap{max-width:1280px;gap:16px;padding:0 max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#side{gap:12px!important;align-content:start}
+#now{border-radius:28px;padding:clamp(18px,3vw,28px);gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.who{gap:14px}
+.who .av{width:clamp(72px,18vw,104px);height:clamp(72px,18vw,104px)}
+.lab{font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;opacity:.6}
+.nm{font-size:clamp(26px,5.5vw,40px)}
+.who .pay{align-self:flex-start}
+.clock{font-size:clamp(84px,24vw,170px);margin:2px 0 -4px}
+.bar{height:10px;border-radius:5px}
+.sub{font-size:15px;opacity:.75}
+.acts{gap:10px}
+.acts button{min-height:64px;font-size:17px;border-radius:18px}
+.empty{padding:12px 0;gap:10px}
+.stats{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.stat{background:var(--card);box-shadow:var(--sh),inset 0 0 0 1px var(--ring);border-radius:22px;padding:14px 18px}
+.stat span{font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.stat b{font-size:clamp(40px,10vw,60px);margin:6px 0 2px}
+.stat small{font-size:14px;line-height:1.35;display:block}
+.addbtn{position:fixed;z-index:8;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:560px;margin:0 auto;min-height:66px;font-size:20px;border-radius:20px;box-shadow:0 12px 30px rgba(242,68,28,.35),0 2px 6px rgba(0,0,0,.12)}
+.empty .pri{display:none}
+h2{font-size:20px;margin:10px 2px 0;display:flex;align-items:baseline;gap:8px}
+#list{gap:10px}
+#list li{background:var(--card);box-shadow:var(--sh),inset 0 0 0 1px var(--ring);border-radius:20px;padding-inline-end:12px}
+#list li>button:first-child{min-height:84px;padding:12px 6px 12px 12px;gap:12px;border-radius:20px}
+.pos{width:30px;height:30px;border-radius:50%;background:var(--soft);font-size:15px;display:grid;place-items:center;color:var(--ink)}
+#list .av{width:52px;height:52px}
+.rn{font-size:18px}
+.re{font-size:14px}
+.by{font-size:12px;margin-top:2px}
+.note{font-size:14px}
+.pay,.pick{min-height:40px;border-radius:999px;font-size:14px;padding:0 14px;border-width:1.5px;opacity:1}
+#list .pay:not(.on),.dl .pay:not(.on),.dl .pick:not(.on){color:var(--mute);border-color:var(--line)}
+#now .pay:not(.on){border-color:rgba(255,255,255,.35);color:#fff}
+.acts .pay{min-height:64px;border-radius:18px}
+.none{padding:18px;text-align:center;background:var(--card);border-radius:20px;box-shadow:inset 0 0 0 1px var(--ring)}
+.foot:not(:empty){background:var(--card);box-shadow:inset 0 0 0 1px var(--ring);border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.6}
+.dl li{background:var(--soft);border-radius:18px}
+@media(min-width:700px) and (max-width:899px) and (orientation:portrait){#list{grid-template-columns:1fr 1fr}#list li>button:first-child{min-height:96px}}
+/* two-column: desktop, iPad landscape, phone landscape */
+@media(min-width:900px),(orientation:landscape) and (min-width:620px){
+  .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:20px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  #now{position:sticky;top:16px}
+  .addbtn{position:static;max-width:none;width:100%;box-shadow:none;order:-1}
+  .stats{order:-2}
+  .empty .pri{display:flex}
+  .clock{font-size:clamp(72px,10.5vw,170px)}
+}
+@media(min-width:1200px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}}
+/* short screens (phone landscape) */
+@media(max-height:520px) and (orientation:landscape){
+  header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px}
+  .mark{height:44px}.logo{height:34px}
+  .hbtns .hb{min-height:44px}
+  #now{gap:8px;padding:16px 18px;top:8px}
+  .who .av{width:60px;height:60px}
+  .nm{font-size:24px}
+  .clock{font-size:min(26vh,11vw)}
+  .acts button{min-height:52px}
+  .stat{padding:10px 14px}.stat b{font-size:34px}
+  .addbtn{min-height:54px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1 class="brand"><img class="mark" src="r-mark.png" alt=""><img class="logo" src="doodler.svg" alt="The Doodler's Timer"></h1>
-  <div class="hbtns"><button id="hdrDone" data-act="doneList">Done list</button><button id="gear" aria-label="Settings">Settings</button><span id="st"></span></div>
+  <nav class="hbtns" aria-label="Menu"><button id="hdrDone" class="hb" data-act="doneList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg><span>Done list</span><i class="cnt" id="hdrDoneN"></i></button><button id="gear" class="hb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav><span id="st"></span>
 </header>
 <main class="wrap">
   <section id="now" aria-live="polite"></section>
@@ -171,7 +253,7 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <div class="stat"><span>Waiting</span><b id="nWait">0</b><small id="nWaitSub">people in line</small></div>
       <div class="stat w"><span>Wait for a new customer</span><b id="newWait">Now</b><small id="newWaitSub">Free right now</small></div>
     </div>
-    <button class="pri big" data-act="add">+ Add customer</button>
+    <button class="pri big addbtn" data-act="add">+ Add customer</button>
     <h2>Queue</h2>
     <ol id="list"></ol>
     <p class="foot" id="served"></p>

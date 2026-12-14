@@ -96,7 +96,7 @@ function render() {
   if (document.activeElement !== $('#price')) $('#price').value = price ?? '';
   const nd = list('done').length;
   $('#clearDone').textContent = `Delete the done list (${nd})`;
-  $('#hdrDone').textContent = nd ? `Done list (${nd})` : 'Done list';
+  $('#hdrDoneN').textContent = nd ? String(nd) : '';
   if ($('#ovDone').classList.contains('on')) renderDone();
   $('#clearDone').disabled = !nd;
   if (pvId) renderPv();
