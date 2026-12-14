@@ -1,10 +1,10 @@
-// Paste your Firebase web app settings here (Firebase console > Project settings > Your apps > Config).
-// While this still says PASTE, the app works on its own on each phone, without syncing.
+// Firebase web app settings. These are public identifiers, not secrets:
+// access to the data is controlled by the Firestore security rules.
 window.PORTRAIT_FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE.firebaseapp.com",
-  projectId: "PASTE",
-  storageBucket: "PASTE.firebasestorage.app",
-  messagingSenderId: "PASTE",
-  appId: "PASTE"
+  apiKey: "AIzaSyAPwHnwPE3u-y0qwrgaA9l27GQFWnRSTTE",
+  authDomain: "portrait-queue.firebaseapp.com",
+  projectId: "portrait-queue",
+  storageBucket: "portrait-queue.firebasestorage.app",
+  messagingSenderId: "294025433534",
+  appId: "1:294025433534:web:ef304dafc91213bf1829ef"
 };
