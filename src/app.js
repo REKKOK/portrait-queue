@@ -446,7 +446,7 @@ function startSync() {
   const col = collection(fs, 'queue');
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
   unsubs.push(onSnapshot(query(col, where('status', 'in', ['waiting', 'active'])), { includeMetadataChanges: true }, s => {
-    status(s.metadata.fromCache ? 'Offline · changes sync when back online' : 'Synced · live on all phones');
+    status(s.metadata.fromCache ? 'Offline · changes sync when back online' : '');
     liveM = toMap(s); merge();
   }, listenErr));
   unsubs.push(onSnapshot(query(col, where('doneAt', '>=', t0.getTime())), s => { todayM = toMap(s); merge(); }, listenErr));
@@ -462,9 +462,9 @@ function startSync() {
 
 render();
 if (!cloud) {
-  status('Saved on this phone only');
+  status('');
 } else {
-  status('Starting…');
+  status('');
   const app = initializeApp(cfg);
   fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true });
   auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
