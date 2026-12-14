@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portrait Queue">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Portrait queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#141414,#f2f0ec);--soft:light-dark(#f1efeb,#1d1d1d);--mute:light-dark(#5e5a55,#a39e97);--line:light-dark(#dedad4,#333);--acc:#f2441c;--paid:#17894a;--band:light-dark(#141414,#1f1f1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,label.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:0 18px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:focus-visible,label.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+header{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+#login{position:fixed;inset:0;z-index:20;background:var(--band);color:#fff;display:none;place-items:center;padding:24px}
+#login.on{display:grid}
+#login form{width:min(420px,100%);display:grid;gap:14px}
+#login h2{font-size:40px;margin:0}
+#login p{margin:0;opacity:.8}
+#login input{border-color:#444}
+#lErr{color:#ff9a80;min-height:1.5em}
+#who{color:var(--mute);font-size:15px;text-align:center;margin:0}
+h1{font-size:clamp(26px,5vw,36px);font-weight:800;font-stretch:112%;line-height:1.05;margin:0}
+#st{flex:1;color:var(--mute);font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px;display:grid;gap:20px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#now{position:sticky;top:12px}}
+#now{background:var(--band);color:#fff;border-radius:24px;padding:22px;display:grid;gap:16px;transition:background .3s}
+#now.over{background:var(--acc)}
+.who{display:flex;gap:16px;align-items:center}
+.who>div{flex:1}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
+button.avb{padding:0;min-height:0;border-radius:50%;background:none;flex:none;position:relative}
+.who .av{width:96px;height:96px;font-size:34px;border:3px solid rgba(255,255,255,.3)}
+.avb em{position:absolute;right:-4px;bottom:-4px;background:#fff;color:#141414;font-style:normal;font-size:12px;border-radius:10px;padding:2px 7px}
+.lab{margin:0;font-size:15px;opacity:.75}
+.nm{margin:0;font-size:clamp(28px,6vw,42px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.clock{font-size:clamp(88px,25vw,176px);font-weight:800;font-stretch:118%;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:none;color:inherit;padding:0;min-height:0;justify-content:flex-start;border-radius:12px}
+.clock.paused{opacity:.45}
+.bar{height:14px;border-radius:7px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .9s linear}
+#now.over .bar i,.pv.over .bar i{background:#fff}
+.sub{margin:0;font-size:17px;opacity:.85}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px}
+.acts button{min-height:68px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;padding:0 8px}
+.pri{background:var(--acc);color:#fff}
+.acts .pri{background:var(--acc)}
+#now.over .acts .pri{background:#fff;color:var(--acc)}
+.pay{min-height:44px;padding:0 14px;font-size:15px;background:transparent;border:2px solid currentColor;opacity:.8;flex:none}
+.pay.on{background:var(--paid);border-color:var(--paid);color:#fff;opacity:1}
+.acts .pay.on{background:var(--paid)}
+.big{min-height:76px;font-size:21px;width:100%}
+.empty{display:grid;gap:14px;padding:8px 0}
+.empty p{margin:0;font-size:clamp(26px,6vw,40px);font-weight:800;line-height:1.1}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px}
+.stat{background:var(--soft);border-radius:20px;padding:16px 18px}
+.stat span{color:var(--mute);font-size:15px;display:block}
+.stat b{display:block;font-size:clamp(46px,11vw,68px);font-weight:800;font-stretch:112%;line-height:1;margin:4px 0}
+.stat small{font-size:15px;color:var(--mute)}
+.stat.w b{color:var(--acc)}
+h2{font-size:22px;margin:8px 0 0;font-weight:800;font-stretch:112%}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#list li{display:flex;gap:8px;align-items:stretch;background:var(--soft);border-radius:14px;padding-inline-end:10px}
+#list li>button:first-child{flex:1;justify-content:flex-start;text-align:start;padding:10px 4px 10px 14px;min-height:78px;font-weight:400;gap:14px;background:none}
+#list .pay{align-self:center;color:var(--mute)}
+#list .pay.on{color:#fff}
+.pos{font-weight:800;font-size:22px;width:1.3em;flex:none;color:var(--mute);text-align:center}
+.rt{flex:1}
+.rn{font-weight:700;font-size:19px;display:block;line-height:1.2;overflow-wrap:anywhere}
+.re{color:var(--mute);font-size:15px}
+.none{color:var(--mute);margin:0}
+.foot{color:var(--mute);font-size:15px;margin:4px 0 0}
+.foot b{color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:min(560px,100%);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;max-height:94vh;overflow:auto}
+@media(min-width:600px){.ov{align-items:center}.sheet{border-radius:24px;padding:24px}}
+.sheet h3{margin:0;font-size:24px;font-weight:800;font-stretch:112%;overflow-wrap:anywhere}
+.shot{width:168px;height:168px;border-radius:50%;margin:0 auto;background:var(--soft);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:15px;text-align:center;border:2px dashed var(--line);padding:0;min-height:0}
+.shot img{width:100%;height:100%;object-fit:cover}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.r4 button{font-size:18px;min-height:60px;padding:0 4px}
+input[type=text],input[type=number],input[type=email],input[type=password]{font:inherit;font-size:20px;min-height:60px;width:100%;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.step{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;text-align:center}
+.step b{font-size:44px;font-weight:800;font-stretch:112%;line-height:1}
+.step button{font-size:30px;min-height:64px}
+.tv{text-align:center;font-size:clamp(72px,22vw,120px);font-weight:800;font-stretch:118%;line-height:1;font-variant-numeric:tabular-nums}
+.tv small{font-size:22px;font-weight:700;color:var(--mute)}
+.lbl{margin:0;font-weight:700}
+.chk{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;min-height:56px;padding:0 16px;border-radius:14px;background:var(--soft);cursor:pointer}
+.chk input{width:26px;height:26px;accent-color:var(--paid)}
+textarea{font:inherit;font-size:18px;min-height:96px;width:100%;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{display:block;font-size:15px;color:var(--mute);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#now .note,.pv .note{color:rgba(255,255,255,.8);white-space:pre-wrap;font-size:17px}
+.pv .note{max-height:6.5em;overflow:auto}
+.btns{display:grid;gap:6px;flex:none;align-self:center}
+.pick{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:2px solid currentColor;opacity:.8}
+.pick.on{background:#2b6cb0;border-color:#2b6cb0;color:#fff;opacity:1}
+.dl .pick{color:var(--mute)}.dl .pick.on{color:#fff}
+.pv .pick{min-height:68px;font-size:18px;color:#fff}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.warn{color:var(--acc)}
+.hint{color:var(--mute);font-size:14px;margin:0;text-align:center}
+.pv{position:fixed;inset:0;background:#0b0b0b;color:#fff;z-index:11;display:none;flex-direction:column;transition:background .3s}
+.pv.on{display:flex}
+.pv.over{background:var(--acc)}
+.pv .ph{flex:1;min-height:0;display:grid;place-items:center;padding:12px}
+.pv .ph img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.pv .ph .av{width:min(60vw,320px);height:min(60vw,320px);font-size:120px}
+.pvb{display:grid;gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-width:900px;width:100%;margin:0 auto}
+.pvt{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pvt .nm{font-size:clamp(24px,5vw,36px)}
+.pvt .clock{font-size:clamp(64px,17vw,130px)}
+.pv .acts{grid-template-columns:1fr 1fr 1fr}
+.pv .pay{min-height:68px;font-size:18px;color:#fff}
+.pvtop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;justify-content:flex-end;z-index:1;pointer-events:none}
+.pvtop button{background:rgba(0,0,0,.6);color:#fff;pointer-events:auto;min-width:52px;padding:0 14px}
+.pvtop .sv{margin-inline-end:auto}
+.pv .ph{overflow:hidden;touch-action:none;position:relative}
+.pv .ph img{transform-origin:center;will-change:transform;user-select:none;-webkit-user-drag:none}
+.zh{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.5);padding:2px 10px;border-radius:10px;pointer-events:none;white-space:nowrap}
+.day{margin:6px 0 0;font-size:18px;font-weight:800;font-stretch:112%}
+.day small{font-weight:400;color:var(--mute);font-size:15px;font-stretch:100%}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dl li{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding-inline-end:10px}
+.dl li>button:first-child{flex:1;justify-content:flex-start;text-align:start;background:none;font-weight:400;gap:12px;padding:8px 4px 8px 10px;min-height:72px}
+.dl .pay{color:var(--mute)}.dl .pay.on{color:#fff}
+#hdrDone{background:var(--soft)}
+@media(min-width:900px) and (orientation:landscape){.pv{flex-direction:row}.pvb{width:42%;align-content:center}.pvt{display:grid}}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 18px;display:none;gap:14px;align-items:center;z-index:12;width:max-content;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.toast button{background:var(--acc);color:#fff;min-height:44px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Portrait queue</h1>
+  <span id="st">Loading…</span>
+  <button id="hdrDone" data-act="doneList">Done list</button>
+  <button id="gear" aria-label="Settings">Settings</button>
+</header>
+<main class="wrap">
+  <section id="now" aria-live="polite"></section>
+  <section id="side" style="display:grid;gap:14px">
+    <div class="stats">
+      <div class="stat"><span>Waiting</span><b id="nWait">0</b><small id="nWaitSub">people in line</small></div>
+      <div class="stat w"><span>Wait for a new customer</span><b id="newWait">Now</b><small id="newWaitSub">Free right now</small></div>
+    </div>
+    <button class="pri big" data-act="add">+ Add customer</button>
+    <h2>Queue</h2>
+    <ol id="list"></ol>
+    <p class="foot" id="served"></p>
+  </section>
+</main>
+
+<div class="ov" id="ovCust" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <form class="sheet" id="cForm" autocomplete="off">
+    <h3 id="cTitle">Add customer</h3>
+    <button type="button" class="shot" id="shot" data-act="shotView">No photo yet</button>
+    <div class="row">
+      <label class="btn">Take photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="btn">From gallery<input id="gal" type="file" accept="image/*" hidden></label>
+    </div>
+    <button type="button" data-act="saveShot" id="saveShot" hidden>Save this photo to phone</button>
+    <p class="hint" id="camHint">Photo is optional.</p>
+    <input type="text" id="cName" placeholder="Customer name" maxlength="40" enterkeyhint="done">
+    <textarea id="cNote" placeholder="Notes (style, size, pick-up time, phone number…)" maxlength="600"></textarea>
+    <div id="cLenWrap"><p class="lbl" style="margin-bottom:8px">Portrait length</p>
+    <div class="step"><button type="button" data-act="lenMinus" aria-label="Shorter">−</button><b><span id="cLen">15</span> <small style="font-size:18px">min</small></b><button type="button" data-act="lenPlus" aria-label="Longer">+</button></div></div>
+    <label class="chk"><input type="checkbox" id="cPaid"> Paid</label>
+    <label class="chk" id="cPickWrap"><input type="checkbox" id="cPick" style="accent-color:#2b6cb0"> Picked up by customer</label>
+    <button type="submit" class="pri big" id="cSave">Add to queue</button>
+    <div class="row" id="cEdit">
+      <button type="button" data-act="front">Move to front</button>
+      <button type="button" data-act="up">Move up one</button>
+      <button type="button" data-act="startNow">Start now</button>
+      <button type="button" class="warn" data-act="remove">Remove</button>
+    </div>
+    <button type="button" data-act="close">Cancel</button>
+  </form>
+</div>
+
+<div class="ov" id="ovTime" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="sheet">
+    <h3 id="tTitle">Change time</h3>
+    <div class="tv"><span id="tVal">15</span> <small>min</small></div>
+    <div class="r4"><button data-act="t" data-d="-5">−5</button><button data-act="t" data-d="-1">−1</button><button data-act="t" data-d="1">+1</button><button data-act="t" data-d="5">+5</button></div>
+    <p class="hint" id="tHint"></p>
+    <button class="pri big" data-act="tSave">Set time</button>
+    <button data-act="tRestart" id="tRestart">Restart timer from the beginning</button>
+    <button data-act="close">Cancel</button>
+  </div>
+</div>
+
+<div class="ov" id="ovSet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="sheet">
+    <h3 id="sTitle">Settings</h3>
+    <p class="lbl">Minutes per portrait</p>
+    <div class="step"><button data-act="minus" aria-label="Fewer minutes">−</button><b id="mins">15</b><button data-act="plus" aria-label="More minutes">+</button></div>
+    <p class="hint">Default for new customers and wait estimates. You can change any one customer's length when you add or edit them.</p>
+    <p class="lbl">Price per portrait (optional)</p>
+    <input type="number" id="price" inputmode="decimal" min="0" step="1" placeholder="e.g. 40">
+    <p class="hint">Used to add up today's takings from paid customers.</p>
+    <button data-act="clearDone" id="clearDone" class="warn">Delete the done list</button>
+    <button data-act="clearAll" class="warn" id="clearAll">Clear everything</button>
+    <p id="who"></p>
+    <button data-act="signOut" id="signOutBtn" hidden>Sign out</button>
+    <button class="pri" data-act="close">Done</button>
+  </div>
+</div>
+
+<div class="ov" id="ovDone" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="sheet">
+    <h3 id="dTitle">Done list</h3>
+    <div id="dBody"></div>
+    <button class="pri" data-act="close">Close</button>
+  </div>
+</div>
+
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Photo and timer">
+  <div class="pvtop"><button class="sv" data-act="savePhoto" id="pvSave">Save to phone</button><button data-act="zOut" aria-label="Zoom out">−</button><button data-act="zIn" aria-label="Zoom in">+</button><button data-act="pvClose">Close</button></div>
+  <div class="ph" id="pvPh"></div>
+  <div class="pvb" id="pvB"></div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <form id="lForm" autocomplete="on">
+    <h2 id="lTitle">Portrait queue</h2>
+    <p>Sign in to share the queue between your phones. You only need to do this once on each phone.</p>
+    <input type="email" id="lEmail" placeholder="Email" autocomplete="username" required>
+    <input type="password" id="lPass" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit" class="pri big">Sign in</button>
+    <p id="lErr" role="alert"></p>
+    <button type="button" id="lReset" style="background:rgba(255,255,255,.12);color:#fff">Forgot password</button>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
