@@ -97,7 +97,8 @@ function render() {
   const nd = list('done').length;
   $('#clearDone').textContent = `Delete the done list (${nd})`;
   $('#hdrDoneN').textContent = nd ? String(nd) : '';
-  if ($('#ovDone').classList.contains('on')) renderDone();
+  if ($('#ovDone').classList.contains('on') || document.body.dataset.tab === 'done') renderDone();
+  $('#tabQN').textContent = w.length ? String(w.length) : '';
   $('#clearDone').disabled = !nd;
   if (pvId) renderPv();
   tick();
@@ -117,7 +118,7 @@ function renderPv() {
     <div class="acts"><button data-act="${it.pausedAt ? 'resume' : 'pause'}">${it.pausedAt ? 'Resume' : 'Pause'}</button><button data-act="add5">+5 min</button>${payBtn(x)}</div>` : `<p class="sub" id="pvSub">${it.status === 'done' && it.doneAt ? 'Finished ' + esc(new Date(it.doneAt).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) : ''}</p><div class="r3">${payBtn(x)}${it.status === 'done' ? pickBtn(x) : ''}<button data-act="edit" data-id="${esc(pvId)}" style="background:rgba(255,255,255,.14);color:#fff">Edit / notes</button></div>`}`;
 }
 let fromDone = false;
-function closePv() { const back = fromDone && pvId; fromDone = false; pvId = null; pvKey = ''; $('#pv').classList.remove('on', 'over'); if (back) { renderDone(); $('#ovDone').classList.add('on'); } }
+function closePv() { const back = fromDone && pvId; fromDone = false; pvId = null; pvKey = ''; $('#pv').classList.remove('on', 'over'); if (back) { renderDone(); if (document.body.dataset.tab !== 'done') $('#ovDone').classList.add('on'); } }
 
 function tick() {
   const a = active(), w = list('waiting');
@@ -269,6 +270,14 @@ function confirmTap(el, msg) {
 }
 
 /* ---------- actions ---------- */
+function setTab(t, init) {
+  if (!['now', 'queue', 'done', 'settings'].includes(t)) t = 'now';
+  document.body.dataset.tab = t; try { localStorage.setItem('pq.tab', t); } catch (e) {}
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
+  $('#ovDone').classList.remove('on'); $('#ovSet').classList.remove('on');
+  if (t === 'done' && !init) { fromDone = false; if (pvId) closePv(); if (typeof loadHistory === 'function') loadHistory(); renderDone(); }
+  if (!init) scrollTo(0, 0);
+}
 const acts = {
   add: () => openCust(),
   edit: el => { if (pvId) { fromDone = false; closePv(); } openCust(el.dataset.id); },
@@ -277,7 +286,7 @@ const acts = {
   view: el => { pvId = el.dataset.id; renderPv(); $('#pv').classList.add('on'); tick(); },
   shotView: () => { if (editId && photo && items[editId] && items[editId].photo === photo) { const id = editId; closeAll(); acts.view({ dataset: { id } }); } },
   pvClose: closePv,
-  doneList: () => { fromDone = false; closePv(); loadHistory(); renderDone(); $('#ovDone').classList.add('on'); },
+  doneList: () => setTab('done'),
   doneView: el => { const id = el.dataset.id; closeAll(); acts.view({ dataset: { id } }); fromDone = true; },
   savePhoto: () => { const it = items[pvId]; if (it) savePic(okPhoto(it.photo), it.name); },
   saveShot: () => savePic(orig || photo, $('#cName').value.trim() || 'customer'),
@@ -348,14 +357,14 @@ const acts = {
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (el && acts[el.dataset.act]) { e.preventDefault(); acts[el.dataset.act](el); }
+  if (el && acts[el.dataset.act]) { e.preventDefault(); acts[el.dataset.act](el); if (el.dataset.act === 'start' || el.dataset.act === 'startNow') setTab('now'); }
   else if (e.target.classList.contains('ov')) closeAll();
   if (!el || !['remove', 'clearDone', 'clearAll'].includes(el.dataset.act)) resetConfirm();
 });
 $('#myName').value = myName;
 $('#myName').addEventListener('input', e => { myName = e.target.value.trim().slice(0, 24); try { localStorage.setItem('pq.myName', myName); } catch (err) {} });
 $('#price').addEventListener('input', e => { const v = parseFloat(e.target.value); price = v >= 0 ? v : null; saveSettings(); });
-$('#gear').addEventListener('click', () => $('#ovSet').classList.add('on'));
+document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) setTab(t.dataset.tab); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); closePv(); } });
 
 /* ---------- save photo to phone ---------- */
@@ -449,6 +458,7 @@ function loadHistory() {
   unsubs.push(onSnapshot(query(collection(fs, 'queue'), where('doneAt', '>', 0), orderBy('doneAt', 'desc'), limit(300)), s => { histM = toMap(s); merge(); }, listenErr));
 }
 function startSync() {
+  if (document.body.dataset.tab === 'done') setTimeout(loadHistory, 0);
   const col = collection(fs, 'queue');
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
   unsubs.push(onSnapshot(query(col, where('status', 'in', ['waiting', 'active'])), { includeMetadataChanges: true }, s => {
@@ -494,3 +504,5 @@ if (!cloud) {
     try { await sendPasswordResetEmail(auth, em); $('#lErr').textContent = 'Check your email for a reset link.'; } catch (err) { $('#lErr').textContent = 'Could not send the reset email.'; }
   });
 }
+
+setTab((() => { try { return localStorage.getItem('pq.tab'); } catch (e) { return null; } })(), true);

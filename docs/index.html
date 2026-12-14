@@ -239,12 +239,52 @@ h2{font-size:20px;margin:10px 2px 0;display:flex;align-items:baseline;gap:8px}
   .stat{padding:10px 14px}.stat b{font-size:34px}
   .addbtn{min-height:54px}
 }
+
+/* ---- r7: sections (tabs) ---- */
+.tabs{display:flex;gap:4px;position:fixed;z-index:9;left:0;right:0;bottom:0;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 -1px 0 var(--line)}
+.tab{flex:1;flex-direction:column;gap:2px;min-height:56px;padding:4px 2px;font-size:12px;font-weight:700;background:none;color:var(--mute);border-radius:14px;position:relative}
+.tab svg{width:26px;height:26px;flex:none}
+.tab[aria-current=page]{color:var(--acc);background:var(--soft)}
+.tab .cnt{position:absolute;top:2px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;line-height:1}
+.tab .cnt:empty{display:none}
+.tab[aria-current=page] .cnt{background:var(--ink);color:var(--bg)}
+body[data-tab=queue] #now,body[data-tab=done] main,body[data-tab=settings] main,body[data-tab=done] .addbtn,body[data-tab=settings] .addbtn{display:none}
+.wrap{max-width:980px;grid-template-columns:minmax(0,1fr);padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+#now{position:relative;top:auto}
+.addbtn{bottom:calc(84px + env(safe-area-inset-bottom))}
+.empty .pri{display:none}
+.empty{padding:28px 0;text-align:center;justify-items:center}
+.clock{font-size:clamp(84px,min(24vw,30vh),240px)}
+body[data-tab=done] #ovDone,body[data-tab=settings] #ovSet{display:block;position:static;inset:auto;background:none;z-index:auto;padding:0 max(16px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body[data-tab=done] #ovDone .sheet,body[data-tab=settings] #ovSet .sheet{width:min(760px,100%);margin:0 auto;max-height:none;overflow:visible;border-radius:24px;box-shadow:var(--sh),inset 0 0 0 1px var(--ring);padding:clamp(18px,3vw,28px)}
+body[data-tab=done] #ovDone [data-act=close],body[data-tab=settings] #ovSet [data-act=close]{display:none}
+body[data-tab=now] #side > :not(.stats){display:none!important}
+.toast{bottom:calc(164px + env(safe-area-inset-bottom))}
+@media(max-width:600px){.dl li{flex-wrap:wrap;padding:0 0 12px}.dl li>button:first-child{flex-basis:100%}.dl .btns{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 0 82px}}
+@media(min-width:900px){body[data-tab=queue] #list{grid-template-columns:1fr 1fr}}
+@media(min-width:900px),(orientation:landscape) and (min-width:620px){
+  .tabs{position:static;background:var(--card);box-shadow:var(--sh),inset 0 0 0 1px var(--ring);border-radius:20px;padding:5px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tab{flex-direction:row;font-size:15px;min-height:48px;padding:0 16px;gap:8px;flex:none}
+  .tab svg{width:22px;height:22px}
+  .tab[aria-current=page]{background:var(--ink);color:var(--bg)}
+  .tab .cnt{position:static;margin-inline-start:2px}
+  .tab[aria-current=page] .cnt{background:var(--acc);color:#fff}
+  .wrap{grid-template-columns:minmax(0,1fr);padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  #now{position:relative;top:auto}
+  .addbtn{position:fixed;left:auto;right:max(24px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:auto;padding:0 30px;box-shadow:0 12px 30px rgba(242,68,28,.35),0 2px 6px rgba(0,0,0,.12)}
+  .empty .pri{display:none}
+  .clock{font-size:clamp(72px,min(15vw,30vh),240px)}
+  body[data-tab=done] #ovDone,body[data-tab=settings] #ovSet{padding-bottom:40px}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(max-width:899px) and (orientation:landscape) and (min-width:620px){.tab{padding:0 12px;font-size:14px}.tab span{display:none}.tab[aria-current=page] span{display:inline}}
+@media(max-height:520px) and (orientation:landscape){.tab{min-height:42px}.clock{font-size:min(30vh,15vw)}}
 </style>
 </head>
 <body>
 <header>
   <h1 class="brand"><img class="mark" src="r-mark.png" alt=""><img class="logo" src="doodler.svg" alt="The Doodler's Timer"></h1>
-  <nav class="hbtns" aria-label="Menu"><button id="hdrDone" class="hb" data-act="doneList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg><span>Done list</span><i class="cnt" id="hdrDoneN"></i></button><button id="gear" class="hb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav><span id="st"></span>
+  <nav class="tabs" aria-label="Sections"><button class="tab" data-tab="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Now</span></button><button class="tab" data-tab="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg><span>Queue</span><i class="cnt" id="tabQN"></i></button><button class="tab" data-tab="done" id="hdrDone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg><span>Done</span><i class="cnt" id="hdrDoneN"></i></button><button class="tab" data-tab="settings" id="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav><span id="st"></span>
 </header>
 <main class="wrap">
   <section id="now" aria-live="polite"></section>
@@ -253,12 +293,12 @@ h2{font-size:20px;margin:10px 2px 0;display:flex;align-items:baseline;gap:8px}
       <div class="stat"><span>Waiting</span><b id="nWait">0</b><small id="nWaitSub">people in line</small></div>
       <div class="stat w"><span>Wait for a new customer</span><b id="newWait">Now</b><small id="newWaitSub">Free right now</small></div>
     </div>
-    <button class="pri big addbtn" data-act="add">+ Add customer</button>
     <h2>Queue</h2>
     <ol id="list"></ol>
     <p class="foot" id="served"></p>
   </section>
 </main>
+<button class="pri big addbtn" data-act="add">+ Add customer</button>
 
 <div class="ov" id="ovCust" role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <form class="sheet" id="cForm" autocomplete="off">
