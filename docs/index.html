@@ -287,11 +287,20 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
 h2 .jt{font-size:15px;font-weight:600;color:var(--mute);font-stretch:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+
+/* ---- r10: centred title logo, pinned header ---- */
+header{position:sticky;top:0;z-index:7;max-width:none;margin:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--page);box-shadow:0 1px 0 var(--line)}
+.brand{justify-content:center}
+.logo.title{height:clamp(52px,14.5vw,64px);width:auto}
+#st{grid-column:1/-1}
+@media(min-width:900px){header{gap:10px;padding-bottom:12px}.logo.title{height:68px}}
+@media(max-width:899px) and (orientation:landscape) and (min-width:620px){header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;margin-bottom:10px}.brand{grid-column:2}.tabs{grid-column:3;justify-self:end}.logo.title{height:40px}}
+@media(max-height:520px) and (orientation:landscape){.logo.title{height:38px}}
 </style>
 </head>
 <body>
 <header>
-  <h1 class="brand"><img class="mark" src="r-mark.png" alt=""><img class="logo" src="doodler.svg" alt="The Doodler's Timer"></h1>
+  <h1 class="brand"><img class="logo title" src="title.svg" alt="The Doodler's Timer"></h1>
   <nav class="tabs" aria-label="Sections"><button class="tab" data-tab="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Now</span></button><button class="tab" data-tab="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg><span>Queue</span><i class="cnt" id="tabQN"></i></button><button class="tab" data-tab="done" id="hdrDone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg><span>History</span><i class="cnt" id="hdrDoneN"></i></button><button class="tab" data-tab="settings" id="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav><span id="st"></span>
 </header>
 <main class="wrap">
@@ -396,7 +405,7 @@ h2 .jt{font-size:15px;font-weight:600;color:var(--mute);font-stretch:100%;overfl
 
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lTitle">
   <form id="lForm" autocomplete="on">
-    <h2 id="lTitle"><img class="logo inv" src="doodler.svg" alt="The Doodler's Timer"></h2>
+    <h2 id="lTitle"><img class="logo inv" src="title.svg" alt="The Doodler's Timer"></h2>
     <p>Sign in to share the queue between your phones. You only need to do this once on each phone.</p>
     <input type="email" id="lEmail" placeholder="Email" autocomplete="username" required>
     <input type="password" id="lPass" placeholder="Password" autocomplete="current-password" required>
