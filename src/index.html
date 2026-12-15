@@ -296,6 +296,51 @@ header{position:sticky;top:0;z-index:7;max-width:none;margin:0 0 16px;display:gr
 @media(min-width:900px){header{gap:10px;padding-bottom:12px}.logo.title{height:68px}}
 @media(max-width:899px) and (orientation:landscape) and (min-width:620px){header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;margin-bottom:10px}.brand{grid-column:2}.tabs{grid-column:3;justify-self:end}.logo.title{height:40px}}
 @media(max-height:520px) and (orientation:landscape){.logo.title{height:38px}}
+
+/* ---- r11: grid tidy-up (8px rhythm, nothing wider than its card) ---- */
+.who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+.who>div{min-width:0}
+.who .pay{align-self:start}
+.nm,.rn{overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.acts .pay{line-height:1.15;padding:0 8px;white-space:normal}
+.pay,.pick{white-space:nowrap;flex:none}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 16px 0 0}
+#list li>button:first-child{padding:16px 8px 16px 16px;gap:16px;min-width:0}
+.rt{min-width:0}
+.dl li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 16px 0 0;border-radius:20px}
+.dl li>button:first-child{padding:16px 8px 16px 16px;gap:16px;min-width:0;min-height:0}
+.dl .btns{display:grid;gap:8px;justify-items:stretch}
+.dl{gap:8px}
+.day{margin:24px 0 8px}
+.day:first-child{margin-top:8px}
+#dBody{display:grid}
+.stat b{font-size:clamp(32px,9vw,60px)}
+.pv .ph .av{width:min(60vw,320px,28vh);height:min(60vw,320px,28vh);font-size:min(30vw,120px,18vh)}
+.tabs #hdrDone:not([aria-current=page]){background:none}
+.tabs #hdrDone[aria-current=page]{background:var(--soft)}
+@media(min-width:900px),(orientation:landscape) and (min-width:620px){.tabs #hdrDone[aria-current=page]{background:var(--ink)}}
+@media(max-height:520px) and (orientation:landscape){.addbtn{top:calc(8px + env(safe-area-inset-top));bottom:auto;left:max(16px,env(safe-area-inset-left));right:auto;min-height:44px;padding:0 18px;font-size:15px;border-radius:14px;box-shadow:none}.wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.toast{bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media(max-width:599px){
+  .who{grid-template-columns:auto minmax(0,1fr)}
+  .who .pay{grid-column:2;justify-self:start;margin-top:-4px}
+  #list li,.dl li{grid-template-columns:minmax(0,1fr);padding:0}
+  #list li>.pay{justify-self:start;margin:-8px 16px 16px 126px}
+  .dl li>button:first-child{padding-bottom:8px}
+  .dl li>button:first-child{gap:12px}
+  .dl .av{width:48px;height:48px;font-size:18px}
+  .dl .btns{display:flex;flex-wrap:wrap;padding:0 16px 16px 76px;min-width:0}
+  .dl .pay,.dl .pick{font-size:13px;padding:0 12px;min-height:36px}
+  .pv .ph{padding-top:calc(64px + env(safe-area-inset-top))}
+  .stats{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+  .seg button{font-size:14px;padding:0 6px}
+}
+@media(max-width:359px){
+  #list li>.pay{margin-left:16px}
+  .dl .btns{padding-left:16px}
+  .wrap{padding-left:12px;padding-right:12px}
+  #now{padding:16px}
+  .acts{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -417,6 +462,6 @@ header{position:sticky;top:0;z-index:7;max-width:none;margin:0 0 16px;display:gr
 
 <script src="config.js"></script>
 <script type="module" src="app.js"></script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); }); }).catch(() => {})); }</script>
 </body>
 </html>
