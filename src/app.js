@@ -9,12 +9,12 @@ const MIN = 60000;
 let fs = null, auth = null, liveM = {}, todayM = {}, histM = {}, histOn = false, unsubs = [];
 const cfg = window.PORTRAIT_FIREBASE_CONFIG;
 const cloud = !!(cfg && cfg.apiKey && !/PASTE/.test(cfg.apiKey));
-let items = {}, minutes = 15, price = null, editId = null, photo = null, len = 15, pvId = null, tId = null, tVal = 0;
+let items = {}, minutes = 15, price = null, job = '', charge = true, editId = null, photo = null, len = 15, pvId = null, tId = null, tVal = 0;
 let orig = null, pvKey = '', downloads = null, zs = 1, zx = 0, zy = 0;
 let beeped = '', audio = null, wake = null, undoFn = null, toastT = 0, setT = 0;
 
-try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (c) { if (!cloud) items = c.items || {}; minutes = c.minutes || 15; price = c.price ?? null; } } catch (e) {}
-const cache = () => { try { localStorage.setItem(LS, JSON.stringify(cloud ? { minutes, price } : { items, minutes, price })); } catch (e) {} };
+try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (c) { if (!cloud) items = c.items || {}; minutes = c.minutes || 15; price = c.price ?? null; job = c.job || ''; charge = c.charge !== false; } } catch (e) {}
+const cache = () => { try { localStorage.setItem(LS, JSON.stringify(cloud ? { minutes, price, job, charge } : { items, minutes, price, job, charge })); } catch (e) {} };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const okPhoto = p => typeof p === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p) ? p : null;
@@ -29,8 +29,10 @@ const mmss = ms => { const s = Math.round(Math.abs(ms) / 1000); return Math.floo
 const left = a => a.dur * MIN + (a.extra || 0) - (((a.pausedAt || Date.now()) - a.startedAt) - (a.pausedMs || 0));
 const palette = ['#f2441c', '#2b6cb0', '#7b3fa0', '#0f7b6c', '#b5651d', '#c2185b'];
 const avatar = it => { const p = okPhoto(it.photo); if (p) return `<img class="av" src="${p}" alt="">`; const n = (it.name || '?').trim(); const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0); return `<span class="av" style="background:${palette[h % palette.length]}">${esc(n.charAt(0).toUpperCase() || '?')}</span>`; };
+const chargeOf = it => it.charge !== false;
+const syncCharge = () => { const on = $('#cCharge').checked; $('#cPriceWrap').style.display = on ? 'grid' : 'none'; $('#cPaidWrap').style.display = on ? '' : 'none'; };
 const priceOf = it => typeof it.price === 'number' ? it.price : (price > 0 ? price : null);
-const payBtn = it => `<button class="pay${it.paid ? ' on' : ''}" data-act="pay" data-id="${esc(it.id)}" aria-pressed="${!!it.paid}">${it.paid ? 'Paid' + (priceOf(it) != null ? ' ' + esc(money(priceOf(it))) : '') + ' ✓' : 'Not paid' + (priceOf(it) != null ? ' · ' + esc(money(priceOf(it))) : '')}</button>`;
+const payBtn = it => !chargeOf(it) ? '' : `<button class="pay${it.paid ? ' on' : ''}" data-act="pay" data-id="${esc(it.id)}" aria-pressed="${!!it.paid}">${it.paid ? 'Paid' + (priceOf(it) != null ? ' ' + esc(money(priceOf(it))) : '') + ' ✓' : 'Not paid' + (priceOf(it) != null ? ' · ' + esc(money(priceOf(it))) : '')}</button>`;
 const pickBtn = it => `<button class="pick${it.picked ? ' on' : ''}" data-act="pick" data-id="${esc(it.id)}" aria-pressed="${!!it.picked}">${it.picked ? 'Picked up ✓' : 'Not picked up'}</button>`;
 let myName = '';
 try { myName = localStorage.getItem('pq.myName') || ''; } catch (e) {}
@@ -53,7 +55,7 @@ function put(id, data) {
 function saveSettings() {
   cache(); render();
   clearTimeout(setT);
-  setT = setTimeout(() => { if (fs) setDoc(doc(fs, 'settings', 'app'), { minutes, price }).catch(saveErr); }, 700);
+  setT = setTimeout(() => { if (fs) setDoc(doc(fs, 'settings', 'app'), { minutes, price, job, charge }).catch(saveErr); }, 700);
 }
 
 /* ---------- rendering ---------- */
@@ -82,8 +84,8 @@ function render() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const t0 = today.getTime();
   const served = list('done').filter(d => d.doneAt >= t0).length;
-  const paidL = Object.values(items).filter(d => d.paid && (d.paidAt || 0) >= t0), paidN = paidL.length, takeN = paidL.reduce((s, d) => s + (priceOf(d) || 0), 0);
-  const unpaidDone = list('done').filter(d => d.doneAt >= t0 && !d.paid).length;
+  const paidL = Object.values(items).filter(d => d.paid && chargeOf(d) && (d.paidAt || 0) >= t0), paidN = paidL.length, takeN = paidL.reduce((s, d) => s + (priceOf(d) || 0), 0);
+  const unpaidDone = list('done').filter(d => d.doneAt >= t0 && !d.paid && chargeOf(d)).length;
   const bits = [];
   if (served) bits.push(`<b>${served}</b> finished today`);
   if (paidN) bits.push(`<b>${paidN}</b> paid` + (takeN > 0 ? ` · <b>${esc(money(takeN))}</b> taken` : ''));
@@ -95,6 +97,8 @@ function render() {
   $('#nWaitSub').textContent = w.length === 1 ? 'person in line' : 'people in line';
   $('#mins').textContent = minutes;
   if (document.activeElement !== $('#price')) $('#price').value = price ?? '';
+  if (document.activeElement !== $('#job')) $('#job').value = job;
+  $('#charge').checked = charge; $('#jobTag').textContent = job ? '· ' + job : '';
   const nd = list('done').length;
   $('#clearDone').textContent = `Delete the done list (${nd})`;
   $('#hdrDoneN').textContent = nd ? String(nd) : '';
@@ -195,6 +199,7 @@ function openCust(id) {
   $('[data-act="startNow"]').disabled = !!active();
   $('#cName').value = it ? it.name : '';
   $('#cPaid').checked = !!(it && it.paid);
+  $('#cJob').value = it ? it.job || '' : job; $('#cCharge').checked = it ? chargeOf(it) : charge; syncCharge();
   const isDone = !!(it && it.status === 'done');
   $('#cPick').checked = !!(it && it.picked); $('#cPickWrap').style.display = isDone ? '' : 'none';
   $('#cLenWrap').style.display = isDone || (it && it.status === 'active') ? 'none' : '';
@@ -239,14 +244,15 @@ $('#cForm').addEventListener('submit', e => {
   const base = editId && items[editId] ? items[editId] : null;
   const paidAt = paid ? (base && base.paid ? base.paidAt : Date.now()) : null;
   const pv = parseFloat($('#cPrice').value), cprice = pv >= 0 ? pv : null;
+  const cjob = $('#cJob').value.trim().slice(0, 60) || null, ccharge = $('#cCharge').checked;
   const mins = len === minutes && !(base && base.mins) ? null : len;
   const note = $('#cNote').value.trim().slice(0, 600);
   if (base) {
     const picked = base.status === 'done' ? $('#cPick').checked : !!base.picked;
-    put(editId, { ...base, name, photo: photo || null, paid, paidAt, mins, note, price: cprice, picked, pickedAt: picked ? (base.picked ? base.pickedAt : Date.now()) : null });
+    put(editId, { ...base, name, photo: photo || null, paid, paidAt, mins, note, price: cprice, job: cjob, charge: ccharge, picked, pickedAt: picked ? (base.picked ? base.pickedAt : Date.now()) : null });
   } else {
     const w = list('waiting');
-    put(newId(), { name, photo: photo || null, note, paid, paidAt, mins, price: cprice, picked: false, status: 'waiting', addedAt: Date.now(), addedBy: myName || null, order: w.length ? w[w.length - 1].order + 1 : Date.now() });
+    put(newId(), { name, photo: photo || null, note, paid, paidAt, mins, price: cprice, job: cjob, charge: ccharge, picked: false, status: 'waiting', addedAt: Date.now(), addedBy: myName || null, order: w.length ? w[w.length - 1].order + 1 : Date.now() });
   }
   closeAll();
 });
@@ -323,7 +329,7 @@ const acts = {
     const prev = body(a);
     put(a.id, { ...prev, status: 'done', doneAt: Date.now(), doneBy: myName || null });
     if (pvId === a.id) closePv();
-    toast(a.paid ? `${a.name} finished` : `${a.name} finished · not marked paid`, () => { if (!active()) put(a.id, prev); });
+    toast(a.paid || !chargeOf(a) ? `${a.name} finished` : `${a.name} finished · not marked paid`, () => { if (!active()) put(a.id, prev); });
   },
   front: () => {
     const it = items[editId]; if (!it) return;
@@ -366,6 +372,10 @@ document.addEventListener('click', e => {
 });
 $('#myName').value = myName;
 $('#myName').addEventListener('input', e => { myName = e.target.value.trim().slice(0, 24); try { localStorage.setItem('pq.myName', myName); } catch (err) {} });
+$('#job').addEventListener('input', e => { job = e.target.value.slice(0, 60); saveSettings(); $('#jobTag').textContent = job ? '· ' + job : ''; });
+$('#charge').addEventListener('change', e => { charge = e.target.checked; saveSettings(); render(); });
+$('#cCharge').addEventListener('change', () => syncCharge());
+document.addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (b) { hMode = b.dataset.hm; try { localStorage.setItem('pq.hm', hMode); } catch (e2) {} renderDone(); } });
 $('#price').addEventListener('input', e => { const v = parseFloat(e.target.value); price = v >= 0 ? v : null; saveSettings(); });
 document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) setTab(t.dataset.tab); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); closePv(); } });
@@ -402,16 +412,27 @@ async function localSave(src, name) {
 }
 
 /* ---------- done list ---------- */
+var hMode;
 function renderDone() {
+  const hm = hMode || (() => { try { return localStorage.getItem('pq.hm') || 'date'; } catch (e) { return 'date'; } })(); hMode = hm;
+  document.querySelectorAll('[data-hm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hm === hm)));
   const done = list('done').sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   if (!done.length) { $('#dBody').innerHTML = '<p class="none">No finished portraits yet.</p>'; return; }
-  const days = new Map();
-  for (const d of done) { const k = new Date(d.doneAt || 0).toDateString(); if (!days.has(k)) days.set(k, []); days.get(k).push(d); }
-  $('#dBody').innerHTML = [...days].map(([k, ds]) => {
-    const paidL = ds.filter(d => d.paid), paid = paidL.length, take = paidL.reduce((s, d) => s + (priceOf(d) || 0), 0), waitPick = ds.filter(d => !d.picked).length;
-    const label = new Date(k).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
-    return `<p class="day">${esc(label)} <small>· ${ds.length} done · ${paid} paid${take > 0 ? ' · ' + esc(money(take)) : ''}${waitPick ? ' · ' + waitPick + ' not picked up' : ''}</small></p>
-    <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(new Date(d.doneAt || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}${d.dur ? ' · ' + Number(d.dur) + ' min' : ''}</span>${noteHtml(d)}${byHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
+  const groups = new Map();
+  for (const d of done) { const k = hm === 'job' ? (d.job || '') : new Date(d.doneAt || 0).toDateString(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); }
+  const dShort = t => new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' });
+  $('#dBody').innerHTML = [...groups].map(([k, ds]) => {
+    const ch = ds.filter(chargeOf), paidL = ch.filter(d => d.paid), take = paidL.reduce((s, d) => s + (priceOf(d) || 0), 0), waitPick = ds.filter(d => !d.picked).length;
+    let label, extra = '';
+    if (hm === 'job') { label = k || 'No job name'; const a = dShort(ds[ds.length - 1].doneAt || 0), b = dShort(ds[0].doneAt || 0); extra = a === b ? a : a + ' – ' + b; }
+    else { label = new Date(k).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); const js = [...new Set(ds.map(d => d.job).filter(Boolean))]; if (js.length) extra = js.join(', '); }
+    const bits = []; if (extra) bits.push(extra); bits.push(ds.length + ' done');
+    if (ch.length) bits.push(paidL.length + ' paid' + (take > 0 ? ' · ' + money(take) : ''));
+    if (ch.length < ds.length) bits.push((ds.length - ch.length) + ' event-paid');
+    if (waitPick) bits.push(waitPick + ' not picked up');
+    const when = d => hm === 'job' ? new Date(d.doneAt || 0).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : new Date(d.doneAt || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return `<p class="day">${esc(label)} <small>· ${esc(bits.join(' · '))}</small></p>
+    <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(when(d))}${d.dur ? ' · ' + Number(d.dur) + ' min' : ''}${hm === 'date' && d.job ? ' · ' + esc(d.job) : ''}</span>${noteHtml(d)}${byHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
   }).join('');
 }
 
@@ -474,6 +495,7 @@ function startSync() {
       const v = s.data(); const m = Number(v.minutes);
       if (m > 0 && m <= 180) minutes = m;
       price = typeof v.price === 'number' && v.price >= 0 ? v.price : null;
+      job = typeof v.job === 'string' ? v.job : ''; charge = v.charge !== false;
       cache(); render();
     }
   }, () => {}));

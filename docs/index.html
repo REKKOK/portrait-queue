@@ -280,12 +280,19 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
 @media(max-width:899px) and (orientation:landscape) and (min-width:620px){.tab{padding:0 12px;font-size:14px}.tab span{display:none}.tab[aria-current=page] span{display:inline}}
 @media(max-height:520px) and (orientation:landscape){.tab{min-height:42px}.clock{font-size:min(30vh,15vw)}}
 [hidden]{display:none!important}
+
+/* ---- r9: jobs + history ---- */
+.seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:16px}
+.seg button{flex:1;min-height:44px;background:none;font-size:15px;border-radius:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+h2 .jt{font-size:15px;font-weight:600;color:var(--mute);font-stretch:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 </style>
 </head>
 <body>
 <header>
   <h1 class="brand"><img class="mark" src="r-mark.png" alt=""><img class="logo" src="doodler.svg" alt="The Doodler's Timer"></h1>
-  <nav class="tabs" aria-label="Sections"><button class="tab" data-tab="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Now</span></button><button class="tab" data-tab="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg><span>Queue</span><i class="cnt" id="tabQN"></i></button><button class="tab" data-tab="done" id="hdrDone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg><span>Done</span><i class="cnt" id="hdrDoneN"></i></button><button class="tab" data-tab="settings" id="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav><span id="st"></span>
+  <nav class="tabs" aria-label="Sections"><button class="tab" data-tab="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Now</span></button><button class="tab" data-tab="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg><span>Queue</span><i class="cnt" id="tabQN"></i></button><button class="tab" data-tab="done" id="hdrDone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg><span>History</span><i class="cnt" id="hdrDoneN"></i></button><button class="tab" data-tab="settings" id="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav><span id="st"></span>
 </header>
 <main class="wrap">
   <section id="now" aria-live="polite"></section>
@@ -294,7 +301,7 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
       <div class="stat"><span>Waiting</span><b id="nWait">0</b><small id="nWaitSub">people in line</small></div>
       <div class="stat w"><span>Wait for a new customer</span><b id="newWait">Now</b><small id="newWaitSub">Free right now</small></div>
     </div>
-    <h2>Queue</h2>
+    <h2>Queue <small class="jt" id="jobTag"></small></h2>
     <ol id="list"></ol>
     <p class="foot" id="served"></p>
   </section>
@@ -313,11 +320,14 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
     <p class="hint" id="camHint">Photo is optional.</p>
     <input type="text" id="cName" placeholder="Customer name" maxlength="40" enterkeyhint="done">
     <textarea id="cNote" placeholder="Notes (style, size, pick-up time, phone number…)" maxlength="600"></textarea>
-    <label class="lbl" for="cPrice" style="margin-bottom:-6px">Price</label>
-    <input type="number" id="cPrice" inputmode="decimal" min="0" step="any" placeholder="e.g. 40">
+    <label class="lbl" for="cJob" style="margin-bottom:-6px">Job / event</label>
+    <input type="text" id="cJob" maxlength="60" placeholder="e.g. Saturday market">
+    <label class="chk"><input type="checkbox" id="cCharge"> Charge this customer (price and paid)</label>
+    <div id="cPriceWrap" style="display:grid;gap:8px"><label class="lbl" for="cPrice">Price</label>
+    <input type="number" id="cPrice" inputmode="decimal" min="0" step="any" placeholder="e.g. 40"></div>
     <div id="cLenWrap"><p class="lbl" style="margin-bottom:8px">Portrait length</p>
     <div class="step"><button type="button" data-act="lenMinus" aria-label="Shorter">−</button><b><span id="cLen">15</span> <small style="font-size:18px">min</small></b><button type="button" data-act="lenPlus" aria-label="Longer">+</button></div></div>
-    <label class="chk"><input type="checkbox" id="cPaid"> Paid</label>
+    <label class="chk" id="cPaidWrap"><input type="checkbox" id="cPaid"> Paid</label>
     <label class="chk" id="cPickWrap"><input type="checkbox" id="cPick" style="accent-color:#2b6cb0"> Picked up by customer</label>
     <button type="submit" class="pri big" id="cSave">Add to queue</button>
     <div class="row" id="cEdit">
@@ -345,6 +355,11 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
 <div class="ov" id="ovSet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="sheet">
     <h3 id="sTitle">Settings</h3>
+    <p class="lbl">Current job / event</p>
+    <input type="text" id="job" maxlength="60" placeholder="e.g. Saturday market, Smith wedding">
+    <label class="chk"><input type="checkbox" id="charge"> Charge each customer (price and paid)</label>
+    <p class="hint">New customers are saved under this job so you can look back at it in History. Turn charging off for events that pay for the whole job.</p>
+    <hr class="sep">
     <p class="lbl">Minutes per portrait</p>
     <div class="step"><button data-act="minus" aria-label="Fewer minutes">−</button><b id="mins">15</b><button data-act="plus" aria-label="More minutes">+</button></div>
     <p class="hint">Default for new customers and wait estimates. You can change any one customer's length when you add or edit them.</p>
@@ -364,7 +379,8 @@ body[data-tab=now] #side > :not(.stats){display:none!important}
 
 <div class="ov" id="ovDone" role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
-    <h3 id="dTitle">Done list</h3>
+    <h3 id="dTitle">History</h3>
+    <div class="seg" role="group" aria-label="Group history"><button type="button" data-hm="date" aria-pressed="true">By date</button><button type="button" data-hm="job" aria-pressed="false">By job / event</button></div>
     <div id="dBody"></div>
     <button class="pri" data-act="close">Close</button>
   </div>
