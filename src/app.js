@@ -507,7 +507,7 @@ if (!cloud) {
 } else {
   status('');
   const app = initializeApp(cfg);
-  fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true });
+  fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: 100 * 1024 * 1024 }), ignoreUndefinedProperties: true });
   auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   onAuthStateChanged(auth, u => {
     unsubs.forEach(f => f()); unsubs = []; liveM = {}; todayM = {}; histM = {}; histOn = false; items = {}; render();
