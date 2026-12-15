@@ -120,7 +120,7 @@ function renderPv() {
   const isA = it.status === 'active';
   $('#pvB').innerHTML = `<div class="pvt"><div><p class="lab">${isA ? 'Now drawing' : it.status === 'done' ? 'Finished' : 'Waiting'}</p><p class="nm">${esc(it.name)}</p>${noteHtml(it)}${byHtml(it)}</div>${isA ? `<button class="clock${it.pausedAt ? ' paused' : ''}" id="pvClock" data-act="time" aria-label="Change time left">0:00</button>` : ''}</div>
     ${isA ? `<div class="bar"><i id="pvFill"></i></div><p class="sub" id="pvSub"></p>
-    <div class="acts"><button data-act="${it.pausedAt ? 'resume' : 'pause'}">${it.pausedAt ? 'Resume' : 'Pause'}</button><button data-act="add5">+5 min</button>${payBtn(x)}</div>` : `<p class="sub" id="pvSub">${it.status === 'done' && it.doneAt ? 'Finished ' + esc(new Date(it.doneAt).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) : ''}</p><div class="r3">${payBtn(x)}${it.status === 'done' ? pickBtn(x) : ''}<button data-act="edit" data-id="${esc(pvId)}" style="background:rgba(255,255,255,.14);color:#fff">Edit / notes</button></div>`}`;
+    <div class="acts"><button data-act="${it.pausedAt ? 'resume' : 'pause'}">${it.pausedAt ? 'Resume' : 'Pause'}</button><button data-act="add5">+5 min</button>${payBtn(x)}</div>` : `<p class="sub" id="pvSub">${it.status === 'done' && it.doneAt ? 'Finished ' + esc(new Date(it.doneAt).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + (spentMs(it) != null ? ' · drew ' + esc(fmtDur(spentMs(it))) : '') : ''}</p><div class="r3">${payBtn(x)}${it.status === 'done' ? pickBtn(x) : ''}<button data-act="edit" data-id="${esc(pvId)}" style="background:rgba(255,255,255,.14);color:#fff">Edit / notes</button></div>`}`;
 }
 let fromDone = false;
 function closePv() { const back = fromDone && pvId; fromDone = false; pvId = null; pvKey = ''; $('#pv').classList.remove('on', 'over'); if (back) { renderDone(); if (document.body.dataset.tab !== 'done') $('#ovDone').classList.add('on'); } }
@@ -413,6 +413,8 @@ async function localSave(src, name) {
 
 /* ---------- done list ---------- */
 var hMode;
+function spentMs(d) { return d && d.startedAt && d.doneAt ? Math.max(0, ((d.pausedAt || d.doneAt) - d.startedAt) - (d.pausedMs || 0)) : null; }
+function fmtDur(ms) { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
 function renderDone() {
   const hm = hMode || (() => { try { return localStorage.getItem('pq.hm') || 'date'; } catch (e) { return 'date'; } })(); hMode = hm;
   document.querySelectorAll('[data-hm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hm === hm)));
@@ -426,13 +428,13 @@ function renderDone() {
     let label, extra = '';
     if (hm === 'job') { label = k || 'No job name'; const a = dShort(ds[ds.length - 1].doneAt || 0), b = dShort(ds[0].doneAt || 0); extra = a === b ? a : a + ' – ' + b; }
     else { label = new Date(k).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); const js = [...new Set(ds.map(d => d.job).filter(Boolean))]; if (js.length) extra = js.join(', '); }
-    const bits = []; if (extra) bits.push(extra); bits.push(ds.length + ' done');
+    const bits = []; if (extra) bits.push(extra); bits.push(ds.length + ' done'); { const tot = ds.reduce((s, d) => s + (spentMs(d) || 0), 0); if (tot) bits.push(fmtDur(tot) + ' drawing'); }
     if (ch.length) bits.push(paidL.length + ' paid' + (take > 0 ? ' · ' + money(take) : ''));
     if (ch.length < ds.length) bits.push((ds.length - ch.length) + ' event-paid');
     if (waitPick) bits.push(waitPick + ' not picked up');
     const when = d => hm === 'job' ? new Date(d.doneAt || 0).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : new Date(d.doneAt || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     return `<p class="day">${esc(label)} <small>· ${esc(bits.join(' · '))}</small></p>
-    <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(when(d))}${d.dur ? ' · ' + Number(d.dur) + ' min' : ''}${hm === 'date' && d.job ? ' · ' + esc(d.job) : ''}</span>${noteHtml(d)}${byHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
+    <ul class="dl">${ds.map(d => `<li><button data-act="doneView" data-id="${esc(d.id)}">${avatar(d)}<span class="rt"><span class="rn">${esc(d.name)}</span><span class="re">${esc(when(d))}${hm === 'date' && d.job ? ' · ' + esc(d.job) : ''}</span>${spentMs(d) != null ? `<span class="re">Drew <b>${esc(fmtDur(spentMs(d)))}</b>${d.dur ? ' · timer ' + Number(d.dur) + ' min' : ''}</span>` : d.dur ? `<span class="re">Timer ${Number(d.dur)} min</span>` : ''}${noteHtml(d)}${byHtml(d)}</span></button><span class="btns">${payBtn(d)}${pickBtn(d)}</span></li>`).join('')}</ul>`;
   }).join('');
 }
 
