@@ -62,7 +62,7 @@ function saveSettings() {
 function render() {
   const a = active(), w = list('waiting');
   const now = $('#now');
-  now.classList.remove('over');
+  now.classList.remove('over'); now.classList.toggle('run', !!(a && !a.pausedAt));
   if (a) {
     const p = !!a.pausedAt;
     now.innerHTML = `<div class="who"><button class="avb" data-act="view" data-id="${esc(a.id)}" aria-label="View photo full screen">${avatar(a)}<em>View</em></button><div><p class="lab">Now drawing</p><p class="nm">${esc(a.name)}</p>${noteHtml(a)}${byHtml(a)}</div>${payBtn(a)}</div>
