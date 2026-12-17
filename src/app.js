@@ -125,13 +125,14 @@ function renderPv() {
 let fromDone = false;
 function closePv() { const back = fromDone && pvId; fromDone = false; pvId = null; pvKey = ''; $('#pv').classList.remove('on', 'over'); if (back) { renderDone(); if (document.body.dataset.tab !== 'done') $('#ovDone').classList.add('on'); } }
 
+function textW(el) { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }
 function fitClock(el) {
   if (!el) return;
   el.style.fontSize = '';
   const box = el.parentElement; if (!box) return;
   const avail = el.classList.contains('pvc') ? Math.min(box.clientWidth, el.parentElement.parentElement.clientWidth) : box.clientWidth;
   const cs = getComputedStyle(box), pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-  const room = avail - pad, w = el.scrollWidth;
+  const room = avail - pad, w = textW(el);
   if (room > 0 && w > room) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / w * 0.98) + 'px';
 }
 addEventListener('resize', () => { fitClock($('#clock')); fitClock($('#pvClock')); });
@@ -146,7 +147,7 @@ function tick() {
     const pct = Math.min(100, Math.max(0, 100 - l / total * 100)) + '%';
     const sub = a.pausedAt ? 'Paused · tap the time to change it' : l < 0 ? 'Over time' : 'Finishes about ' + clockAt(l) + ' · tap the time to change it';
     for (const [c, f, s] of [['#clock', '#fill', '#sub'], ['#pvClock', '#pvFill', pvId === a.id ? '#pvSub' : '#none']]) {
-      const ce = $(c); if (ce && ce.textContent !== txt) { const grow = ce.textContent.length !== txt.length; ce.textContent = txt; if (grow) fitClock(ce); } if (ce && ce.scrollWidth > ce.clientWidth + 1) fitClock(ce);
+      const ce = $(c); if (ce && ce.textContent !== txt) { const grow = ce.textContent.length !== txt.length; ce.textContent = txt; if (grow) fitClock(ce); } if (ce && textW(ce) > ce.clientWidth + 1) fitClock(ce);
       const fe = $(f); if (fe) fe.style.width = pct;
       const se = $(s); if (se) se.textContent = sub;
     }
